@@ -20,6 +20,15 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    isVerified: {
+      type: Boolean,
+      default: false,
+    },
+    role: {
+      type: String,
+      enum: ['school', 'admin'],
+      default: 'school',
+    },
   },
   { timestamps: true }
 );

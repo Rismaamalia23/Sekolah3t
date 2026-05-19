@@ -133,7 +133,7 @@ export const CampaignCard: React.FC<CampaignCardProps> = ({ campaign }) => {
             </span>
             {campaign.donorsCount !== undefined && (
               <span className="text-xs text-[#6B8E8B]">
-                {campaign.donorsCount} pendonor
+                {campaign.donorsCount} donatur
               </span>
             )}
           </div>

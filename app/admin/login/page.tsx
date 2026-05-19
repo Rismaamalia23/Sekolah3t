@@ -18,37 +18,52 @@ export default function AdminLoginPage() {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
-    // ✅ DEMO ADMIN (hardcoded)
-    const ADMIN = {
-      email: "admin@sahabat3t.id",
-      password: "admin123",
-    };
-
-    if (
-      form.email.trim().toLowerCase() === ADMIN.email &&
-      form.password === ADMIN.password
-    ) {
-      toast.success("Login admin berhasil! Selamat datang kembali.", {
-        icon: '🔐',
-        style: {
-          borderRadius: '10px',
-          background: '#333',
-          color: '#fff',
-        },
+    try {
+      const res = await fetch("http://localhost:5000/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
       });
-      localStorage.setItem("admin_auth", "true");
 
-      // Delay redirect to allow toast visibility
-      setTimeout(() => {
-        window.location.href = "/admin/dashboard";
-      }, 1000);
-    } else {
+      const json = await res.json();
+
+      if (res.ok && json.user?.role === "admin") {
+        toast.success("Login admin berhasil! Selamat datang kembali.", {
+          icon: '🔐',
+          style: {
+            borderRadius: '10px',
+            background: '#333',
+            color: '#fff',
+          },
+        });
+
+        localStorage.setItem("admin_auth", "true");
+        localStorage.setItem("token", json.token);
+        localStorage.setItem("user", JSON.stringify(json.user));
+
+        // Delay redirect to allow toast visibility
+        setTimeout(() => {
+          window.location.href = "/admin/dashboard";
+        }, 1000);
+      } else if (res.ok && json.user?.role !== "admin") {
+        setIsLoading(false);
+        toast.error("Maaf, akun Anda bukan akun Administrator.", {
+          style: {
+            borderRadius: '10px',
+            background: '#333',
+            color: '#fff',
+          },
+        });
+      } else {
+        throw new Error(json.message || "Email atau password salah");
+      }
+    } catch (error: any) {
       setIsLoading(false);
-      toast.error("Email atau password admin salah. Silakan coba lagi.", {
+      toast.error(error.message || "Gagal melakukan login admin.", {
         style: {
           borderRadius: '10px',
           background: '#333',

@@ -22,7 +22,7 @@ import axios from '@/lib/axios';
  */
 export const getDonorCampaigns = async () => {
   try {
-    const response = await axios.get('/api/donor/campaigns');
+    const response = await axios.get(`/donor/campaigns?t=${Date.now()}`);
     return response.data.data || [];
   } catch (error) {
     console.error('Error fetching campaigns:', error);
@@ -37,7 +37,7 @@ export const getDonorCampaigns = async () => {
  */
 export const getDonorCampaignDetail = async (campaignId: string) => {
   try {
-    const response = await axios.get(`/api/donor/campaigns/${campaignId}`);
+    const response = await axios.get(`/donor/campaigns/${campaignId}?t=${Date.now()}`);
     return response.data.data;
   } catch (error) {
     console.error(`Error fetching campaign ${campaignId}:`, error);
@@ -59,7 +59,7 @@ export const searchDonorCampaigns = async (
   }
 ) => {
   try {
-    const response = await axios.get('/api/donor/campaigns/search', {
+    const response = await axios.get('/donor/campaigns/search', {
       params: {
         q: query,
         ...filters,
@@ -84,7 +84,7 @@ export const searchDonorCampaigns = async (
  */
 export const getCampaignTransparencyReport = async (campaignId: string) => {
   try {
-    const response = await axios.get(`/api/donor/campaigns/${campaignId}/reports`);
+    const response = await axios.get(`/donor/campaigns/${campaignId}/reports`);
     return response.data;
   } catch (error) {
     console.error('Error fetching transparency report:', error);
@@ -99,7 +99,7 @@ export const getCampaignTransparencyReport = async (campaignId: string) => {
  */
 export const getPlatformTransparencyStats = async () => {
   try {
-    const response = await axios.get('/api/donor/stats');
+    const response = await axios.get('/donor/stats');
     return response.data.data;
   } catch (error) {
     console.error('Error fetching transparency stats:', error);
@@ -114,7 +114,7 @@ export const getPlatformTransparencyStats = async () => {
  */
 export const getVerifiedSchools = async () => {
   try {
-    const response = await axios.get('/api/donor/schools');
+    const response = await axios.get('/donor/schools');
     return response.data.data || [];
   } catch (error) {
     console.error('Error fetching verified schools:', error);
@@ -144,13 +144,15 @@ export const submitDonationSimulation = async (
   campaignId: string,
   donorName: string,
   amount: number,
+  paymentMethod: string,
   email?: string
 ) => {
   try {
-    const response = await axios.post('/api/donor/donations/simulate', {
+    const response = await axios.post('/donor/donations/simulate', {
       campaignId,
       donorName,
       amount,
+      paymentMethod,
       email,
       timestamp: new Date().toISOString(),
       // Add no real payment data - this is simulation only
@@ -164,6 +166,75 @@ export const submitDonationSimulation = async (
 };
 
 /**
+ * Submit donation via Midtrans
+ * @param campaignId 
+ * @param donorName 
+ * @param amount 
+ * @param email 
+ * @param phone 
+ * @returns 
+ */
+export const submitMidtransDonation = async (
+  campaignId: string,
+  donorName: string,
+  amount: number,
+  email?: string,
+  phone?: string,
+  isAnonymous?: boolean
+) => {
+  try {
+    // Call the Next.js API route instead of the Express backend (avoiding port 5000 issues)
+    const response = await fetch('/api/payment', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        campaignId,
+        donorName,
+        amount,
+        email,
+        phone,
+        isAnonymous
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      // Pass specific error details if available
+      const errorMsg = data.message || 'Gagal memproses pembayaran';
+      const errorDetails = data.details || '';
+      throw new Error(`${errorMsg}${errorDetails ? `\nDetails: ${errorDetails}` : ''}`);
+
+      // Note: data.midtrans_response might contain more info for debugging
+    }
+
+    return data;
+  } catch (error: any) {
+    console.error('Error submitting Midtrans donation:', error);
+    throw error;
+  }
+};
+
+/**
+ * Verify Midtrans payment status
+ * @param orderId 
+ * @returns 
+ */
+export const verifyMidtransPayment = async (orderId: string) => {
+  try {
+    const response = await fetch(`/api/payment/verify?orderId=${orderId}`, {
+      method: 'GET',
+    });
+    return await response.json();
+  } catch (error) {
+    console.error('Error verifying payment:', error);
+    throw error;
+  }
+};
+
+/**
  * Get donation history/list for a campaign (public READ-ONLY)
  * Shows list of donations/commitments (anonymized or with permission)
  * @param campaignId - Campaign ID
@@ -171,7 +242,7 @@ export const submitDonationSimulation = async (
  */
 export const getCampaignDonations = async (campaignId: string) => {
   try {
-    const response = await axios.get(`/api/donor/campaigns/${campaignId}/donations`);
+    const response = await axios.get(`/donor/campaigns/${campaignId}/donations`);
     return response.data;
   } catch (error) {
     console.error('Error fetching campaign donations:', error);
@@ -188,7 +259,7 @@ export const getCampaignDonations = async (campaignId: string) => {
  */
 export const getTopDonors = async (campaignId: string, limit: number = 10) => {
   try {
-    const response = await axios.get(`/api/donor/campaigns/${campaignId}/top-donors`, {
+    const response = await axios.get(`/donor/campaigns/${campaignId}/top-donors`, {
       params: { limit },
     });
     return response.data;

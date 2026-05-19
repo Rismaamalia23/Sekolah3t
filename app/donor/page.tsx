@@ -98,7 +98,7 @@ export default function DonorHomePage() {
               </h1>
 
               <p className="text-lg text-[#4A6F6C] mb-8 leading-relaxed">
-                Bergabunglah dengan ribuan pendonor yang telah mengubah kehidupan ribuan
+                Bergabunglah dengan ribuan donatur yang telah mengubah kehidupan ribuan
                 siswa di daerah terpencil, tertinggal, dan terdepan. Bersama kita wujudkan
                 pendidikan berkualitas untuk semua.
               </p>
@@ -147,7 +147,7 @@ export default function DonorHomePage() {
               <div className="text-3xl lg:text-4xl font-bold text-[#40E0D0] mb-2">
                 {stats.totalDonors.toLocaleString('id-ID')}
               </div>
-              <p className="text-gray-400">Pendonor Aktif</p>
+              <p className="text-gray-400">Donatur Aktif</p>
             </div>
             <div className="text-center">
               <div className="text-3xl lg:text-4xl font-bold text-[#40E0D0] mb-2">

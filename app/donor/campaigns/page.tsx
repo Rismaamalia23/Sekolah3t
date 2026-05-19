@@ -19,10 +19,11 @@ interface Campaign {
   donorsCount?: number;
   category?: string;
   status?: 'active' | 'completed' | 'closed';
+  endDate?: string;
 }
 
 type SortBy = 'newest' | 'highest-funded' | 'most-donors' | 'ending-soon';
-type FilterCategory = 'all' | 'infrastruktur' | 'beasiswa' | 'teknologi' | 'kesehatan';
+type FilterCategory = 'all' | 'infrastruktur' | 'beasiswa' | 'teknologi' | 'kesehatan' | 'lainnya';
 
 export default function CampaignsListPage() {
   const [sortBy, setSortBy] = useState<SortBy>('newest');
@@ -35,6 +36,7 @@ export default function CampaignsListPage() {
     const fetchCampaigns = async () => {
       try {
         const data = await getDonorCampaigns();
+        console.log('Campaign Data from API:', data);
         const mapped = data.map((c: any) => ({
           ...c,
           id: c._id || c.id
@@ -87,7 +89,7 @@ export default function CampaignsListPage() {
     }
 
     return sorted;
-  }, [searchQuery, filterCategory, sortBy]);
+  }, [allCampaigns, searchQuery, filterCategory, sortBy]);
 
   const categories: { value: FilterCategory; label: string }[] = [
     { value: 'all', label: 'Semua Kategori' },
@@ -95,6 +97,7 @@ export default function CampaignsListPage() {
     { value: 'beasiswa', label: 'Beasiswa' },
     { value: 'teknologi', label: 'Teknologi' },
     { value: 'kesehatan', label: 'Kesehatan' },
+    { value: 'lainnya', label: 'Lainnya' },
   ];
 
   return (
@@ -164,7 +167,7 @@ export default function CampaignsListPage() {
                 >
                   <option value="newest">Terbaru</option>
                   <option value="highest-funded">Dana Terbanyak</option>
-                  <option value="most-donors">Pendonor Terbanyak</option>
+                  <option value="most-donors">Donatur Terbanyak</option>
                   <option value="ending-soon">Berakhir Segera</option>
                 </select>
               </div>
@@ -183,6 +186,7 @@ export default function CampaignsListPage() {
                       {filterCategory === 'beasiswa' && '🎓'}
                       {filterCategory === 'teknologi' && '💻'}
                       {filterCategory === 'kesehatan' && '🏥'}
+                      {filterCategory === 'lainnya' && '📁'}
                     </span>
                   </div>
                   <div>
@@ -191,6 +195,7 @@ export default function CampaignsListPage() {
                       {filterCategory === 'beasiswa' && 'Program Beasiswa'}
                       {filterCategory === 'teknologi' && 'Teknologi Pendidikan'}
                       {filterCategory === 'kesehatan' && 'Kesehatan Sekolah'}
+                      {filterCategory === 'lainnya' && 'Kategori Lainnya'}
                     </h2>
                     <p className="text-[#4A6F6C] leading-relaxed">
                       {filterCategory === 'infrastruktur' &&
@@ -201,6 +206,8 @@ export default function CampaignsListPage() {
                         'Kampanye untuk menyediakan perangkat teknologi modern seperti komputer, internet, platform e-learning, dan pelatihan digital untuk meningkatkan kualitas pembelajaran.'}
                       {filterCategory === 'kesehatan' &&
                         'Program kesehatan sekolah termasuk pembangunan klinik, pemeriksaan kesehatan berkala, penyediaan obat-obatan, dan edukasi kesehatan untuk siswa di daerah terpencil.'}
+                      {filterCategory === 'lainnya' &&
+                        'Berbagai program pendukung lainnya yang bertujuan untuk meningkatkan kualitas pendidikan dan kesejahteraan siswa di daerah 3T.'}
                     </p>
                   </div>
                 </div>

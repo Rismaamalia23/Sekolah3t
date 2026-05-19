@@ -9,12 +9,7 @@ import Image from "next/image";
 import { DonorFooter } from "@/components/donor/Header";
 
 export default function TentangKamiPage() {
-    const stats = [
-        { label: "Provinsi Dijangkau", value: "0", icon: <Globe className="w-6 h-6" /> },
-        { label: "Relawan Aktif", value: "0", icon: <Users className="w-6 h-6" /> },
-        { label: "Sekolah Dibantu", value: "0", icon: <Heart className="w-6 h-6" /> },
-        { label: "Penghargaan", value: "0", icon: <Award className="w-6 h-6" /> },
-    ];
+
 
     return (
         <div className="min-h-screen bg-white font-sans">
@@ -66,20 +61,8 @@ export default function TentangKamiPage() {
                 </div>
             </section>
 
-            {/* Stats Section */}
-            <section className="py-24 bg-primary">
-                <div className="container mx-auto px-6">
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-                        {stats.map((stat, i) => (
-                            <div key={i} className="text-center p-8 bg-white rounded-2xl shadow-xl hover:-translate-y-2 transition-transform duration-300">
-                                <div className="flex justify-center mb-6 text-primary scale-110 transform">{stat.icon}</div>
-                                <div className="text-4xl font-bold mb-3 text-[#0F2F2E]">{stat.value}</div>
-                                <div className="text-sm font-medium text-gray-600 uppercase tracking-wider">{stat.label}</div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
+
+            {/* Footer */}
 
 
 

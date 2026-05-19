@@ -23,11 +23,11 @@ export default function TransparansiPage() {
             try {
                 setLoading(true);
                 // Fetch platform stats
-                const statsRes = await api.get('/api/donor/stats');
+                const statsRes = await api.get('/donor/stats');
                 setStats(statsRes.data.data);
 
                 // Fetch schools list
-                const schoolsRes = await api.get('/api/donor/schools');
+                const schoolsRes = await api.get('/donor/schools');
                 setSchools(schoolsRes.data.data);
             } catch (error) {
                 console.error("Failed to fetch transparency data", error);

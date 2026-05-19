@@ -43,11 +43,6 @@ export default function RegisterPage() {
     const onSubmit = async (data: RegisterForm) => {
         setIsLoading(true);
         try {
-<<<<<<< HEAD
-            console.log("DATA DIKIRIM:", data);
-
-=======
->>>>>>> 867073c80623d0846536643ea41bc6c560e1e392
             await api.post("/auth/register", {
                 schoolName: data.schoolName,
                 npsn: data.npsn,
@@ -83,11 +78,7 @@ export default function RegisterPage() {
     // ================= SUCCESS PAGE =================
     if (isSuccess) {
         return (
-<<<<<<< HEAD
-            <div className="min-h-screen flex items-center justify-center bg-gray-50">
-=======
             <div className="min-h-screen flex items-center justify-center bg-secondary-bg">
->>>>>>> 867073c80623d0846536643ea41bc6c560e1e392
                 <Card className="p-8 text-center shadow-xl">
                     <h2 className="text-2xl font-bold text-green-600 mb-4">✅ Registrasi Berhasil!</h2>
                     <p>Akun sekolah Anda telah dibuat.</p>
@@ -99,7 +90,7 @@ export default function RegisterPage() {
 
     // ================= FORM PAGE =================
     return (
-        <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+        <div className="min-h-screen bg-secondary-bg flex items-center justify-center px-4">
             <Card className="w-full max-w-md p-8 shadow-xl">
                 <div className="mb-8 text-center">
                     <h1 className="text-2xl font-bold text-gray-900">
@@ -150,9 +141,9 @@ export default function RegisterPage() {
                     Sudah punya akun?{" "}
                     <Link
                         href="/login"
-                        className="font-semibold text-[#40E0D0] hover:text-[#2CB1A6]"
+                        className="font-medium text-[#40E0D0] hover:underline"
                     >
-                        Masuk disini
+                        Masuk
                     </Link>
                 </p>
             </Card>

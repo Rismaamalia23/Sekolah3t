@@ -43,6 +43,28 @@ interface Campaign {
   galleryImages?: string[];
   schoolAddress?: string;
   schoolEmail?: string;
+  startDate?: string;
+  endDate?: string;
+  updates?: CampaignUpdate[];
+  realizedAmount?: number;
+  reports?: CampaignReport[];
+}
+
+interface CampaignReport {
+  _id: string;
+  title: string;
+  amount: number;
+  date: string;
+  description: string;
+  evidence: string;
+}
+
+interface CampaignUpdate {
+  _id: string;
+  title: string;
+  description: string;
+  imageUrl: string;
+  date: string;
 }
 
 const mockCampaignDetails: { [key: string]: Campaign } = {
@@ -267,31 +289,37 @@ export default function CampaignDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [donationSubmitted, setDonationSubmitted] = useState(false);
 
-  useEffect(() => {
-    const fetchCampaign = async () => {
-      if (!campaignId) return;
-      try {
-        const data = await getDonorCampaignDetail(campaignId);
-        if (data) {
-          setCampaign({
-            ...data,
-            id: data._id || data.id
-          });
-        }
-      } catch (error) {
-        console.error('Error fetching campaign detail:', error);
-      } finally {
-        setIsLoading(false);
+  const fetchCampaign = async () => {
+    if (!campaignId) return;
+    try {
+      const data = await getDonorCampaignDetail(campaignId);
+      if (data) {
+        setCampaign({
+          ...data,
+          id: data._id || data.id
+        });
       }
-    };
+    } catch (error) {
+      console.error('Error fetching campaign detail:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
     fetchCampaign();
   }, [campaignId]);
 
-  const handleDonationSubmit = (amount: number) => {
+  const handleDonationSubmit = async (amount: number) => {
     console.log(`Donation submitted: ${amount}`);
     setDonationSubmitted(true);
-    // Here you would call the API to save the donation
-    setTimeout(() => setDonationSubmitted(false), 3000);
+
+    // Give backend 1.5 seconds to finish all sync operations (especially on slower local DBs)
+    setTimeout(async () => {
+      await fetchCampaign();
+    }, 1500);
+
+    setTimeout(() => setDonationSubmitted(false), 5000);
   };
 
   if (isLoading) {
@@ -329,7 +357,24 @@ export default function CampaignDetailPage() {
   };
 
   const progressPercentage = (campaign.collectedAmount / campaign.targetAmount) * 100;
-  const daysLeft = Math.ceil(Math.random() * 45) + 5; // Random days left for demo
+
+  // Calculate real days left (Inclusive: Start from 1)
+  const calculateDaysLeft = (endDate?: string) => {
+    if (!endDate) return 0;
+    const end = new Date(endDate);
+    const now = new Date();
+
+    // Normalize both to midnight to get full day difference
+    const endMidnight = new Date(end.getFullYear(), end.getMonth(), end.getDate());
+    const nowMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    const diffTime = endMidnight.getTime() - nowMidnight.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+
+    return diffDays > 0 ? diffDays : 0;
+  };
+
+  const daysLeft = calculateDaysLeft(campaign.endDate);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-white to-[#E6FFFA]">
@@ -388,38 +433,88 @@ export default function CampaignDetailPage() {
                   <p className="text-[#0F2F2E] font-semibold">{campaign.location}</p>
                 </div>
                 <div>
-                  <p className="text-[#6B8E8B] text-xs uppercase font-semibold">Pendonar</p>
+                  <p className="text-[#6B8E8B] text-xs uppercase font-semibold">Donatur</p>
                   <p className="text-[#0F2F2E] font-semibold">{campaign.donorsCount || 0}</p>
                 </div>
               </div>
             </div>
 
-            {/* Image Placeholder */}
-            <div className="w-full h-96 bg-gradient-to-br from-[#E6FFFA] to-[#CCFBF1] rounded-lg border-2 border-[#B2F5EA] flex items-center justify-center mb-8">
-              <svg
-                className="w-24 h-24 text-[#2CB1A6] opacity-40"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={1}
-                  d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+            {/* Campaign Header Image */}
+            <div className="w-full h-[400px] bg-gradient-to-br from-[#E6FFFA] to-[#CCFBF1] rounded-2xl border-2 border-[#B2F5EA] overflow-hidden mb-8 shadow-inner relative group">
+              {campaign.imageUrl ? (
+                <img
+                  src={campaign.imageUrl}
+                  alt={campaign.title}
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 />
-              </svg>
+              ) : (
+                <div className="flex flex-col items-center justify-center h-full">
+                  <svg
+                    className="w-24 h-24 text-[#2CB1A6] opacity-40 mb-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={1}
+                      d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                    />
+                  </svg>
+                  <p className="text-[#2CB1A6] font-medium opacity-60">Tidak ada foto sekolah</p>
+                </div>
+              )}
             </div>
 
             {/* Progress & Stats */}
-            <div className="bg-white rounded-lg border-2 border-[#B2F5EA] p-6 mb-8">
-              <ProgressBar
-                current={campaign.collectedAmount}
-                target={campaign.targetAmount}
-                showLabel={true}
-              />
+            <div className="bg-white rounded-lg border-2 border-[#B2F5EA] p-6 mb-8 shadow-sm">
+              <div className="mb-6">
+                <div className="flex justify-between items-center mb-2">
+                  <h3 className="text-sm font-bold text-[#0F2F2E]">Progress Pengumpulan Dana</h3>
+                  <span className="text-xs font-bold text-[#1E8F86] bg-[#E6FFFA] px-2 py-1 rounded-lg">
+                    {Math.round(progressPercentage)}%
+                  </span>
+                </div>
+                <ProgressBar
+                  current={campaign.collectedAmount}
+                  target={campaign.targetAmount}
+                  showLabel={true}
+                />
+              </div>
 
-              <div className="mt-6 grid grid-cols-3 gap-4">
+              {/* Realisasi Dana (Progress dari /progress) */}
+              <div className="mt-8 pt-8 border-t-2 border-dashed border-[#E6FFFA]">
+                <div className="flex justify-between items-center mb-2">
+                  <h3 className="text-sm font-bold text-[#0F2F2E] flex items-center gap-2">
+                    <span className="text-[#1E8F86]">📈</span> Progress Implementasi Proyek
+                  </h3>
+                  <span className="text-xs font-bold text-[#1E8F86] bg-[#E6FFFA] px-2 py-1 rounded-lg">
+                    {campaign.targetAmount > 0 ? Math.round((campaign.realizedAmount || 0) / campaign.targetAmount * 100) : 0}%
+                  </span>
+                </div>
+                <div className="w-full bg-gray-100 h-3 rounded-full overflow-hidden mb-3">
+                  <div
+                    className="bg-gradient-to-r from-[#40E0D0] to-[#1E8F86] h-full rounded-full transition-all duration-1000"
+                    style={{ width: `${campaign.targetAmount > 0 ? Math.min(100, (campaign.realizedAmount || 0) / campaign.targetAmount * 100) : 0}%` }}
+                  ></div>
+                </div>
+                <div className="flex justify-between items-center text-xs">
+                  <div className="flex flex-col">
+                    <span className="text-[#6B8E8B] uppercase font-bold text-[10px]">Dana Terealisasi</span>
+                    <span className="text-[#0F2F2E] font-bold">{formatCurrency(campaign.realizedAmount || 0)}</span>
+                  </div>
+                  <div className="flex flex-col text-right">
+                    <span className="text-[#6B8E8B] uppercase font-bold text-[10px]">Total Target</span>
+                    <span className="text-[#0F2F2E] font-bold">{formatCurrency(campaign.targetAmount)}</span>
+                  </div>
+                </div>
+                <p className="mt-4 text-[11px] text-[#4A6F6C] leading-relaxed bg-[#F8FAFC] p-3 rounded-xl border border-gray-100">
+                  ℹ️ <strong>Transparansi:</strong> Progress ini menunjukkan jumlah dana yang telah <strong>benar-benar dibelanjakan</strong> oleh pihak sekolah sesuai laporan pertanggungjawaban yang diverifikasi.
+                </p>
+              </div>
+
+              <div className="mt-8 grid grid-cols-3 gap-4">
                 <div className="text-center">
                   <p className="text-2xl font-bold text-[#40E0D0]">
                     {Math.round(progressPercentage)}%
@@ -434,7 +529,7 @@ export default function CampaignDetailPage() {
                   <p className="text-2xl font-bold text-[#0F2F2E]">
                     {campaign.donorsCount || 0}
                   </p>
-                  <p className="text-xs text-[#6B8E8B] uppercase font-semibold">Pendonar</p>
+                  <p className="text-xs text-[#6B8E8B] uppercase font-semibold">Donatur</p>
                 </div>
               </div>
             </div>
@@ -480,9 +575,101 @@ export default function CampaignDetailPage() {
 
             {/* Timeline */}
             {campaign.timelineEvents && campaign.timelineEvents.length > 0 && (
-              <div className="bg-white rounded-lg border-2 border-[#B2F5EA] p-6 mb-8">
-                <h2 className="text-2xl font-bold text-[#0F2F2E] mb-6">Timeline Kegiatan</h2>
+              <div className="bg-white rounded-lg border-2 border-[#B2F5EA] p-6 mb-8 shadow-sm">
+                <h2 className="text-2xl font-bold text-[#0F2F2E] mb-6 flex items-center gap-2">
+                  <span className="p-2 bg-[#E6FFFA] rounded-xl text-[#1E8F86]">📅</span>
+                  Timeline Kegiatan
+                </h2>
                 <TimelineComponent events={campaign.timelineEvents} />
+              </div>
+            )}
+
+            {/* Progress Updates / Documentation Gallery */}
+            {campaign.updates && campaign.updates.length > 0 && (
+              <div className="bg-white rounded-lg border-2 border-[#B2F5EA] p-6 mb-8 shadow-md">
+                <div className="flex justify-between items-center mb-6">
+                  <h2 className="text-2xl font-bold text-[#0F2F2E] flex items-center gap-2">
+                    <span className="p-2 bg-[#E6FFFA] rounded-xl text-[#1E8F86]">🏗️</span>
+                    Bukti Dokumentasi
+                  </h2>
+                  <span className="text-xs font-bold text-[#6B8E8B]">{campaign.updates.length} Foto Terbaru</span>
+                </div>
+
+                <div className="columns-1 sm:columns-2 gap-4 space-y-4">
+                  {campaign.updates.map((update) => (
+                    <div key={update._id} className="break-inside-avoid group relative overflow-hidden rounded-2xl border border-gray-100 bg-white hover:border-[#40E0D0] transition-all duration-300 shadow-sm hover:shadow-xl">
+                      <div className="relative overflow-hidden group">
+                        <img
+                          src={update.imageUrl}
+                          alt={update.title}
+                          className="w-full h-auto object-cover transition-transform duration-700 group-hover:scale-110"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
+                          <p className="text-white text-xs font-medium translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            Diunggah pada {update.date}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="p-4">
+                        <div className="flex items-center gap-2 mb-2">
+                          <div className="w-1.5 h-1.5 rounded-full bg-[#40E0D0]"></div>
+                          <h3 className="font-bold text-[#0F2F2E] text-sm">{update.title}</h3>
+                        </div>
+                        {update.description && (
+                          <p className="text-xs text-[#4A6F6C] leading-relaxed italic">
+                            "{update.description}"
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <p className="mt-6 text-center text-xs text-[#6B8E8B] bg-[#F8FAFC] py-3 rounded-xl border border-dashed border-gray-200">
+                  📸 Foto-foto di atas dikirimkan langsung oleh pihak sekolah sebagai bukti progres pengerjaan di lapangan.
+                </p>
+              </div>
+            )}
+
+
+            {/* Expense Reports with Evidence */}
+            {campaign.reports && campaign.reports.length > 0 && (
+              <div className="bg-white rounded-lg border-2 border-[#B2F5EA] p-6 mb-8 shadow-sm">
+                <h2 className="text-2xl font-bold text-[#0F2F2E] mb-6 flex items-center gap-2">
+                  <span className="p-2 bg-[#E6FFFA] rounded-xl text-[#1E8F86]">🧾</span>
+                  Transparansi Dana & Bukti
+                </h2>
+                <div className="space-y-4">
+                  {campaign.reports.map((report) => (
+                    <div key={report._id} className="flex flex-col sm:flex-row gap-4 p-4 rounded-2xl border border-gray-100 bg-[#F8FAFC]/50 hover:bg-white transition-colors hover:border-[#40E0D0]">
+                      <div className="flex-1">
+                        <div className="flex justify-between items-start">
+                          <h3 className="font-bold text-[#0F2F2E]">{report.title}</h3>
+                          <span className="text-sm font-bold text-[#1E8F86]">{formatCurrency(report.amount)}</span>
+                        </div>
+                        <p className="text-xs text-[#6B8E8B] mt-1">{report.date}</p>
+                        <p className="text-sm text-[#4A6F6C] mt-2 leading-relaxed">{report.description}</p>
+                      </div>
+                      {report.evidence && (
+                        <div className="w-full sm:w-32 h-20 rounded-xl overflow-hidden border border-gray-200 relative group shrink-0">
+                          <img
+                            src={report.evidence}
+                            alt="Bukti Keuangan"
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform"
+                          />
+                          <a
+                            href={report.evidence}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-[10px] text-white font-bold"
+                          >
+                            Lihat Bukti
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 

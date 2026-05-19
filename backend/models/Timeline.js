@@ -1,14 +1,21 @@
 const mongoose = require('mongoose')
 
 const timelineSchema = new mongoose.Schema({
-    pengajuanId: {
+    proposal: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Pengajuan',
+        ref: 'Proposal',
         required: true
     },
-    tanggal: Date,
-    kegiatan: String,
-    disetujui: { type: Boolean, default: false }
-})
+    user: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        required: true
+    },
+    title: { type: String, required: true },
+    description: String,
+    date: { type: Date, required: true },
+    images: [String], // Array of image URLs
+    type: { type: String, default: 'activity' }, // 'activity', 'milestone', etc.
+}, { timestamps: true })
 
 module.exports = mongoose.model('Timeline', timelineSchema)

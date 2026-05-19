@@ -7,7 +7,7 @@ import api from "@/lib/axios";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { z } from "zod";
@@ -28,9 +28,20 @@ export default function LoginPage() {
         register,
         handleSubmit,
         formState: { errors },
+        setValue,
     } = useForm<LoginForm>({
         resolver: zodResolver(loginSchema),
     });
+
+    // Read URL parameters if present
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const emailParam = params.get('email');
+        const passwordParam = params.get('password');
+
+        if (emailParam) setValue('email', emailParam);
+        if (passwordParam) setValue('password', passwordParam);
+    }, [setValue]);
 
     const onSubmit = async (data: LoginForm) => {
         setIsLoading(true);
@@ -41,12 +52,26 @@ export default function LoginPage() {
             const { token, user } = response.data;
 
             if (token && user) {
-                // ✅ SIMPAN TOKEN & USER (CRITICAL FIX)
+                // ✅ SAVE TO BOTH localStorage AND cookies
                 localStorage.setItem("token", token);
                 localStorage.setItem("user", JSON.stringify(user));
 
+                // Set cookie for middleware
+                document.cookie = `token=${token}; path=/; max-age=${60 * 60 * 24}`; // 24 hours
+
                 toast.success("Login berhasil!");
-                router.replace("/dashboard"); // ✅ PINDAH KE DASHBOARD
+
+                // Small delay to ensure localStorage is saved
+                await new Promise(resolve => setTimeout(resolve, 100));
+
+                // Redirect based on role
+                if (user.role === 'admin') {
+                    // ✅ Set admin_auth for admin dashboard protection
+                    localStorage.setItem("admin_auth", "true");
+                    window.location.href = '/admin/dashboard';
+                } else {
+                    window.location.href = '/dashboard';
+                }
             } else {
                 throw new Error("Respon server tidak valid (missing token/user)");
             }

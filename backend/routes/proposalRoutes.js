@@ -1,12 +1,13 @@
 const express = require('express');
 const router = express.Router();
 const controller = require('../controllers/proposalController');
-const auth = require('../middleware/auth');
+const { auth, admin } = require('../middleware/auth');
 
-// ADMIN ROUTES (Public/Unprotected for now to allow Admin Dashboard access)
-router.get('/admin/all', controller.getAllProposals);
-router.get('/admin/:id', controller.getProposalById);
-router.put('/admin/:id/status', controller.updateStatus);
+// ADMIN ROUTES (Protected with auth and admin role)
+router.get('/admin/all', auth, admin, controller.getAllProposals);
+router.get('/admin/:id', auth, admin, controller.getProposalById);
+router.put('/admin/:id/status', auth, admin, controller.updateStatus);
+router.delete('/admin/:id', auth, admin, controller.deleteProposalByAdmin);
 
 // Protected Routes (For Schools)
 router.use(auth);

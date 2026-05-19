@@ -35,4 +35,16 @@ const auth = (req, res, next) => {
     }
 };
 
-module.exports = auth;
+const admin = (req, res, next) => {
+    // Check role OR specific root admin email
+    if (req.user && (req.user.role === 'admin' || req.user.email === 'admin@sahabat3t.id')) {
+        next();
+    } else {
+        return res.status(403).json({
+            success: false,
+            message: "Akses terlarang. Diperlukan akses administrator.",
+        });
+    }
+};
+
+module.exports = { auth, admin };

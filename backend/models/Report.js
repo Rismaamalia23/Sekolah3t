@@ -34,7 +34,7 @@ const reportSchema = new mongoose.Schema({
     },
     status: {
         type: String,
-        enum: ['draft', 'submitted'],
+        enum: ['draft', 'submitted', 'approved', 'rejected'],
         default: 'draft',
     },
 }, {

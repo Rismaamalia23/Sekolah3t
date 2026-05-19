@@ -4,7 +4,7 @@ import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
-import Sidebar from '@/app/components/Sidebar';
+import Sidebar from '@/components/Sidebar';
 import Header from '@/app/components/Header';
 import {
   Edit3, Save, MapPin, Phone, Mail, CheckCircle, XCircle, Upload

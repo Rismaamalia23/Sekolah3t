@@ -10,16 +10,24 @@ const proposalRoutes = require('./routes/proposalRoutes');
 const uploadRoutes = require('./routes/uploadRoutes');
 const reportRoutes = require('./routes/reportRoutes');
 const schoolRoutes = require('./routes/schoolRoutes');
+const schoolProfileRoutes = require('./routes/schoolProfileRoutes');
 const donorRoutes = require('./routes/donor.routes');
+const midtransRoutes = require('./routes/midtransRoutes');
 
 const app = express();
 
 app.use(cors({
-  origin: "http://localhost:3000",
+  origin: true, // Allow any origin in development
   credentials: true
 }));
 app.use(express.json());
 app.use('/uploads', express.static('uploads'));
+
+// Request Logger
+app.use((req, res, next) => {
+  console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
+  next();
+});
 
 // Main Connection and Server Start
 const MONGODB_URL = process.env.MONGODB_URL || process.env.MONGODB_URI;
@@ -41,9 +49,15 @@ mongoose
     app.use('/api/proxy', proxyRoutes);
     app.use('/api/proposals', proposalRoutes);
     app.use('/api/upload', uploadRoutes);
+    const progressDocRoutes = require('./routes/progressDocRoutes');
+    app.use('/api/progress-docs', progressDocRoutes);
     app.use('/api/reports', reportRoutes);
     app.use('/api/schools', schoolRoutes);
+    app.use('/api/school-profiles', schoolProfileRoutes);
     app.use("/api/donor", donorRoutes);
+    const timelineRoutes = require('./routes/timelineRoutes');
+    app.use('/api/timeline', timelineRoutes);
+    app.use('/api/midtrans', midtransRoutes);
 
     console.log("[3] ✓ All routes loaded");
 

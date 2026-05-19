@@ -1,13 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-<<<<<<< HEAD
 import Link from 'next/link';
-=======
->>>>>>> 867073c80623d0846536643ea41bc6c560e1e392
 import { usePathname, useRouter } from 'next/navigation';
 import api from '@/lib/axios';
-import Sidebar from '@/app/components/Sidebar';
+import Sidebar from '@/components/Sidebar';
 import Header from '@/app/components/Header';
 import {
   PieChart,
@@ -21,65 +18,77 @@ import {
 
 /* ================= MAIN PAGE COMPONENTS ================= */
 
-function StatCard({ title, value, icon: Icon, colorClass, subtext }: any) {
+function StatCard({ title, value, icon: Icon, gradient, subtext }: any) {
   return (
-    <div className="bg-white p-6 rounded-2xl border border-[#B2F5EA] shadow-sm hover:shadow-md transition-all">
-      <div className="flex justify-between items-start">
+    <div className={`relative overflow-hidden bg-white p-6 rounded-2xl border border-[#B2F5EA]/50 shadow-sm hover:shadow-lg transition-all duration-300 group`}>
+      <div className={`absolute -right-4 -top-4 w-24 h-24 bg-gradient-to-br ${gradient} opacity-[0.08] rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700`} />
+
+      <div className="relative flex justify-between items-start">
         <div>
-          <h3 className="text-[#6B8E8B] text-sm font-semibold mb-1">{title}</h3>
-          <p className="text-3xl font-bold text-[#0F2F2E]">{value}</p>
+          <h3 className="text-[#6B8E8B] text-xs font-bold uppercase tracking-wider mb-2">{title}</h3>
+          <p className="text-2xl font-bold text-[#0F2F2E] tracking-tight">{value}</p>
         </div>
-        <div className={`p-3 rounded-xl ${colorClass}`}>
-          <Icon size={24} />
+        <div className={`p-3 rounded-xl bg-gradient-to-br ${gradient} text-white shadow-lg shadow-[#40E0D0]/10`}>
+          <Icon size={22} strokeWidth={2} />
         </div>
       </div>
-      {subtext && <p className="text-xs text-[#6B8E8B] mt-4">{subtext}</p>}
-    </div>
-  );
-}
-
-function StatusDistribution({ stats }: any) {
-<<<<<<< HEAD
-  const total = Object.values(stats).reduce((a: any, b: any) => a + (typeof b === 'number' ? b : 0), 0) as number;
-=======
-  const total = Object.values(stats).reduce((a: any, b: any) => a + Number(b), 0) as number;
->>>>>>> 867073c80623d0846536643ea41bc6c560e1e392
-
-  return (
-    <div className="bg-white p-6 rounded-2xl border border-[#B2F5EA] shadow-sm min-h-[300px]">
-      <h3 className="text-lg font-bold text-[#0F2F2E] mb-6 flex items-center gap-2">
-        <PieChart size={20} className="text-[#40E0D0]" />
-        Status Pengajuan
-      </h3>
-
-      {total === 0 ? (
-        <div className="h-40 flex items-center justify-center text-[#6B8E8B] text-sm italic">
-          Belum ada data pengajuan
-        </div>
-      ) : (
-        <div className="space-y-4">
-          <StatusItem label="Draft" count={stats.draft} total={total} color="bg-gray-400" />
-          <StatusItem label="Menunggu Persetujuan" count={stats.pending} total={total} color="bg-yellow-400" />
-          <StatusItem label="Disetujui" count={stats.approved} total={total} color="bg-green-500" />
-          <StatusItem label="Ditolak" count={stats.rejected} total={total} color="bg-red-500" />
+      {subtext && (
+        <div className="mt-4 pt-4 border-t border-[#F1F5F9] flex items-center gap-2">
+          <div className="w-1.5 h-1.5 rounded-full bg-[#40E0D0]" />
+          <p className="text-xs font-medium text-[#6B8E8B]">{subtext}</p>
         </div>
       )}
     </div>
   );
 }
 
-function StatusItem({ label, count, total, color }: any) {
+function StatusDistribution({ stats }: any) {
+  // Only sum the status counts
+  const total = (stats.draft || 0) + (stats.pending || 0) + (stats.approved || 0) + (stats.rejected || 0);
+
+  return (
+    <div className="bg-white p-8 rounded-2xl border border-[#B2F5EA]/50 shadow-sm transition-all">
+      <div className="flex items-center justify-between mb-8">
+        <h3 className="text-base font-bold text-[#0F2F2E] flex items-center gap-3">
+          <span className="w-1.5 h-6 bg-[#40E0D0] rounded-full"></span>
+          Status Pengajuan
+        </h3>
+        <div className="px-3 py-1 bg-[#F0FDFA] text-[#1E8F86] text-xs font-bold rounded-full border border-[#B2F5EA]">
+          Total: {total}
+        </div>
+      </div>
+
+      {total === 0 ? (
+        <div className="h-48 flex flex-col items-center justify-center text-[#6B8E8B] text-sm gap-3">
+          <div className="w-12 h-12 rounded-full border-2 border-dashed border-[#B2F5EA] flex items-center justify-center">
+            <Activity size={20} className="text-[#40E0D0] opacity-30" />
+          </div>
+          <span className="italic">Belum ada data</span>
+        </div>
+      ) : (
+        <div className="space-y-5">
+          <StatusItem label="Draft" count={stats.draft} total={total} color="bg-gray-400" gradient="from-gray-300 to-gray-500" />
+          <StatusItem label="Menunggu" count={stats.pending} total={total} color="bg-yellow-400" gradient="from-yellow-300 to-yellow-500" />
+          <StatusItem label="Disetujui" count={stats.approved} total={total} color="bg-green-500" gradient="from-[#40E0D0] to-[#1E8F86]" />
+          <StatusItem label="Ditolak" count={stats.rejected} total={total} color="bg-red-500" gradient="from-red-400 to-red-600" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function StatusItem({ label, count, total, color, gradient }: any) {
   const percentage = total > 0 ? Math.round((count / total) * 100) : 0;
 
   return (
-    <div>
-      <div className="flex justify-between text-sm mb-1">
-        <span className="text-[#0F2F2E] font-medium">{label}</span>
-        <span className="text-[#6B8E8B]">{count} ({percentage}%)</span>
+    <div className="group cursor-default">
+      <div className="flex justify-between text-sm mb-2 px-1">
+        <span className="text-[#0F2F2E] font-semibold">{label}</span>
+        <span className="text-[#6B8E8B] font-bold">{count} <span className="text-xs opacity-60 font-medium">({percentage}%)</span></span>
       </div>
-      <div className="w-full bg-[#F1F5F9] rounded-full h-2.5 overflow-hidden">
+      <div className="w-full bg-[#F1F5F9] rounded-full h-3 overflow-hidden p-0.5">
         <div
-          className={`h-full rounded-full ${color}`}
+          className={`h-full rounded-full bg-gradient-to-r ${gradient} transition-all duration-1000 ease-out`}
           style={{ width: `${percentage}%` }}
         />
       </div>
@@ -91,35 +100,50 @@ function RecentProposals({ proposals }: any) {
   const recent = proposals.slice(0, 5);
 
   return (
-    <div className="bg-white p-6 rounded-2xl border border-[#B2F5EA] shadow-sm">
-      <h3 className="text-lg font-bold text-[#0F2F2E] mb-6 flex items-center gap-2">
-        <Activity size={20} className="text-[#40E0D0]" />
-        Aktivitas Terkini
-      </h3>
+    <div className="bg-white p-8 rounded-2xl border border-[#B2F5EA]/50 shadow-sm transition-all">
+      <div className="flex items-center justify-between mb-8">
+        <h3 className="text-base font-bold text-[#0F2F2E] flex items-center gap-3">
+          <span className="w-1.5 h-6 bg-[#40E0D0] rounded-full"></span>
+          Aktivitas Terkini
+        </h3>
+        <Link href="/pengajuan" className="text-xs font-bold text-[#6B8E8B] hover:text-[#40E0D0] flex items-center gap-1 transition-all uppercase tracking-wider">
+          Lihat Semua <Activity size={12} />
+        </Link>
+      </div>
 
       {recent.length === 0 ? (
-        <div className="h-40 flex items-center justify-center text-[#6B8E8B] text-sm italic">
+        <div className="h-48 flex flex-col items-center justify-center text-[#6B8E8B] text-sm gap-3 italic">
           Belum ada aktivitas
         </div>
       ) : (
         <div className="space-y-4">
           {recent.map((p: any) => (
-            <div key={p._id} className="flex items-center gap-4 p-3 hover:bg-[#F8FAFC] rounded-xl transition border border-transparent hover:border-[#F1F5F9]">
-              <div className={`w-2 h-2 rounded-full shrink-0
+            <div key={p._id} className="group flex items-center gap-4 p-4 bg-[#F8FAFC]/70 hover:bg-[#F0FDFA] rounded-2xl transition-all border border-transparent hover:border-[#B2F5EA]/40">
+              <div className={`w-1.5 h-10 rounded-full shrink-0
                                 ${p.status === 'approved' ? 'bg-green-500' :
                   p.status === 'rejected' ? 'bg-red-500' :
                     p.status === 'pending' ? 'bg-yellow-400' : 'bg-gray-400'}
                             `} />
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-[#0F2F2E] truncate">{p.title || 'Draft Baru'}</p>
-                <p className="text-xs text-[#6B8E8B] truncate">
-                  {p.status === 'pending' ? 'Menunggu Persetujuan' :
-                    p.status.charAt(0).toUpperCase() + p.status.slice(1)}
-                  • {new Date(p.updatedAt).toLocaleDateString()}
-                </p>
+                <p className="text-sm font-bold text-[#0F2F2E] truncate group-hover:text-[#1E8F86] transition-colors">{p.title || 'Draft Tanpa Judul'}</p>
+                <div className="flex items-center gap-3 mt-1.5">
+                  <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded
+                    ${p.status === 'approved' ? 'bg-green-100 text-green-700' :
+                      p.status === 'rejected' ? 'bg-red-100 text-red-700' :
+                        p.status === 'pending' ? 'bg-yellow-100 text-yellow-700' : 'bg-gray-100 text-gray-700'}
+                  `}>
+                    {p.status}
+                  </span>
+                  <span className="text-xs text-[#6B8E8B] flex items-center gap-1">
+                    <Calendar size={12} /> {new Date(p.updatedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}
+                  </span>
+                </div>
               </div>
-              <div className="text-xs font-bold text-[#1E8F86]">
-                Rp {p.targetAmount?.toLocaleString('id-ID') || 0}
+              <div className="text-right">
+                <p className="text-sm font-bold text-[#1E8F86]">
+                  {p.targetAmount?.toLocaleString('id-ID') || 0}
+                </p>
+                <p className="text-[10px] text-[#6B8E8B] font-medium">Target Dana</p>
               </div>
             </div>
           ))}
@@ -157,14 +181,9 @@ export default function RingkasanPage() {
       return;
     }
 
-<<<<<<< HEAD
     try {
       const parsed = JSON.parse(stored);
       setUser(parsed);
-=======
-    const parsed = JSON.parse(stored);
-    setUser(parsed);
->>>>>>> 867073c80623d0846536643ea41bc6c560e1e392
 
       // Verification Check
       if (parsed.npsn) {
@@ -254,26 +273,26 @@ export default function RingkasanPage() {
               title="Total Pengajuan"
               value={stats.totalProposals}
               icon={Layers}
-              colorClass="bg-blue-100 text-blue-600"
+              gradient="from-blue-400 to-blue-600"
             />
             <StatCard
-              title="Total Target Dana"
-              value={`Rp ${(stats.totalTarget / 1000000).toFixed(1)} Jt`}
+              title="Total Dana"
+              value={`Rp ${stats.totalTarget?.toLocaleString('id-ID') || 0}`}
               icon={DollarSign}
-              colorClass="bg-green-100 text-green-600"
-              subtext="Akumulasi target seluruh proposal"
+              gradient="from-[#40E0D0] to-[#1E8F86]"
+              subtext="Akumulasi seluruh target"
             />
             <StatCard
               title="Menunggu Review"
               value={stats.pending}
               icon={Clock}
-              colorClass="bg-yellow-100 text-yellow-600"
+              gradient="from-yellow-400 to-orange-500"
             />
             <StatCard
               title="Disetujui"
               value={stats.approved}
               icon={CheckCircle}
-              colorClass="bg-teal-100 text-teal-600"
+              gradient="from-emerald-400 to-teal-600"
             />
           </div>
 

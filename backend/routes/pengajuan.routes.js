@@ -1,7 +1,7 @@
 const express = require('express')
 const router = express.Router()
 const Pengajuan = require('../models/Pengajuan')
-const auth = require('../middleware/auth')
+const { auth } = require('../middleware/auth');
 
 router.post('/', auth, async (req, res) => {
     const pengajuan = await Pengajuan.create({

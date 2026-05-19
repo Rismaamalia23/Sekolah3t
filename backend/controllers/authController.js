@@ -28,9 +28,12 @@ exports.register = async (req, res) => {
       npsn,
       email,
       password: hashedPassword,
+      role: 'school', // ✅ Explicitly set as school
+      isVerified: false // ✅ Default unverified
     });
 
     res.status(201).json({
+      success: true, // ✅ Add success field
       message: 'Register berhasil',
       user: {
         id: user._id,
@@ -70,13 +73,18 @@ exports.login = async (req, res) => {
       });
     }
 
+    // ✅ FIX: Only specific admin email gets 'admin' role
+    // All other users get their actual role from database (default: 'school')
+    const effectiveRole = (user.email === 'admin@sahabat3t.id') ? 'admin' : (user.role || 'school');
+
     const token = jwt.sign(
-      { id: user._id },
+      { id: user._id, role: effectiveRole, email: user.email },
       process.env.JWT_SECRET,
       { expiresIn: '1d' }
     );
 
     res.json({
+      success: true, // ✅ Add success field
       message: 'Login berhasil',
       token,
       user: {
@@ -84,6 +92,8 @@ exports.login = async (req, res) => {
         schoolName: user.schoolName,
         npsn: user.npsn,
         email: user.email,
+        role: effectiveRole,
+        isVerified: user.isVerified || false
       },
     });
   } catch (error) {

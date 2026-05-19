@@ -32,6 +32,8 @@ const proposalSchema = new mongoose.Schema({
 
     // 4. Rencana Dana & Waktu
     targetAmount: { type: Number },
+    collectedAmount: { type: Number, default: 0 }, // Added for donation tracking
+    donorsCount: { type: Number, default: 0 }, // Added to track number of donors
     startDate: { type: Date },
     endDate: { type: Date },
 

@@ -1,6 +1,6 @@
 "use client";
 
-import Sidebar from "@/components/admin/Sidebar";
+import Sidebar from "@/components/Sidebar";
 import { usePathname } from "next/navigation";
 import React, { useState } from "react";
 
@@ -23,7 +23,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </div>
 
             {/* Sidebar: Fixed height, no scroll (internal scroll if needed) */}
-            <Sidebar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
+            <Sidebar isAdmin={true} open={mobileOpen} setOpen={setMobileOpen} />
 
             {/* Main Content: Takes remaining width, scrolls independently */}
             <div className="flex flex-1 flex-col overflow-y-auto min-w-0">
